@@ -1,0 +1,47 @@
+{
+  "name": "twitch-multi-browser",
+  "version": "1.0.0",
+  "description": "Konfigurierbarer Multi-Profil-Browser fuer Twitch: unbegrenzte Profile, je Profil eigener Login (Tabs) und eigener Proxy.",
+  "main": "src/main/main.js",
+  "author": "Local",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --x64",
+    "build:win:dir": "electron-builder --win --x64 --dir",
+    "build:win:nsis": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^31.7.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "de.local.twitchmultibrowser",
+    "productName": "Twitch Multi Browser",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Twitch-Multi-Browser-portable.exe",
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Twitch Multi Browser"
+    }
+  }
+}

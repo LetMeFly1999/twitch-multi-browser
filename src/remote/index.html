@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twitch Multi Browser – Fernsteuerung</title>
+  <link rel="stylesheet" href="remote.css">
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="panel login-panel">
+      <h1>🎬 Twitch Multi Browser</h1>
+      <p class="muted">Fernsteuerung: Das Tool läuft auf dem Server – du steuerst es hier aus dem Browser, ohne dich am Server anzumelden.</p>
+      <label class="field">
+        <span>Zugriffstoken</span>
+        <input id="tokenInput" type="password" required autocomplete="current-password" placeholder="Token aus den Einstellungen des Tools (Fernsteuerung)">
+      </label>
+      <label class="field">
+        <span>Sprache</span>
+        <select class="lang-select" aria-label="Sprache"></select>
+      </label>
+      <p class="error" id="loginError"></p>
+      <button class="btn btn-accent btn-block" type="submit">Verbinden</button>
+      <p class="hint">Das Token steht auf dem Server im Tool unter Einstellungen → Fernsteuerung. Seite nur über LAN oder einen VPN/Tunnel öffnen (die Verbindung hat kein HTTPS).</p>
+    </form>
+  </div>
+
+  <div id="appView" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-logo">▶</span> Twitch Multi Browser <span class="muted">Remote</span></div>
+      <div class="top-actions">
+        <span class="pill" id="connStatus">…</span>
+        <select class="lang-select" aria-label="Sprache"></select>
+        <button class="btn btn-ghost btn-small" id="openAllBtn" type="button">Alle öffnen</button>
+        <button class="btn btn-ghost btn-small" id="closeAllBtn" type="button">Alle schließen</button>
+        <button class="btn btn-donate btn-small" id="copyDonateBtnTopRemote" type="button" title="💝 Spende schicken (freiwillig, ETH):">💝 Spenden</button>
+        <button class="btn btn-ghost btn-small" id="logoutBtn" type="button">Abmelden</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel viewer-panel">
+        <div class="viewer-head">
+          <h2>Stream-Ansicht</h2>
+          <select id="viewerSelect" class="viewer-select"></select>
+          <div class="viewer-btns">
+            <button class="nav-btn" id="vBack" type="button" title="Zurück">←</button>
+            <button class="nav-btn" id="vForward" type="button" title="Vorwärts">→</button>
+            <button class="nav-btn" id="vReload" type="button" title="Neu laden">⟳</button>
+            <button class="nav-btn" id="vHome" type="button" title="Startseite">⌂</button>
+            <button class="btn btn-ghost btn-small" id="viewerCloseTab" type="button">Tab schließen</button>
+          </div>
+        </div>
+        <div id="streamWrap" class="stream-wrap" tabindex="0" title="Klick, um Maus/Tastatur an den Stream zu senden">
+          <img id="streamImg" alt="Stream vom Server" draggable="false">
+          <div id="streamPlaceholder" class="stream-placeholder">Wähle links ein Profil und klicke „Ansehen“ – der Stream wird dann hierher übertragen (Maus &amp; Tastatur werden weitergeleitet).</div>
+        </div>
+        <p class="hint">Der Stream läuft auf dem Server weiter, auch wenn du hier wegklickst – er wird nicht pausiert. Klicken, Scrollen und Tippen werden an den Server-Tab gesendet.</p>
+      </section>
+
+      <div class="columns">
+        <section class="panel">
+          <div class="panel-head"><h2>Profile</h2></div>
+          <form id="addProfileForm" class="inline-form">
+            <input id="npName" type="text" required placeholder="Name">
+            <select id="npMode">
+              <option value="auto">Automatisch (empfohlen)</option>
+              <option value="pool">Aus Pool</option>
+              <option value="custom">Eigener Proxy</option>
+              <option value="direct">Direkt</option>
+            </select>
+            <input id="npProxyRaw" type="text" class="grow" spellcheck="false" placeholder="socks5://user:pass@host:1080">
+            <select id="npPool"></select>
+            <button class="btn btn-accent btn-small" type="submit">+ Profil</button>
+          </form>
+          <div id="profileList"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Proxys</h2>
+          </div>
+          <p class="hint">♻️ Automatischer Pool: neue DE/US/GB-Proxys (inkl. Jetkai-SOCKS5) werden geladen, tote gelöscht und Profile versorgt – ohne Knopfdruck.</p>
+          <progress id="autoProgress" class="auto-progress" hidden></progress>
+          <p class="hint" id="autoResult"></p>
+          <form id="addProxyForm" class="inline-form">
+            <input id="pxName" type="text" placeholder="Name (optional)">
+            <input id="pxRaw" type="text" required class="grow" spellcheck="false" placeholder="http://host:8080 oder socks5://user:pass@host:1080">
+            <button class="btn btn-accent btn-small" type="submit">+ Proxy</button>
+          </form>
+          <div id="proxyList"></div>
+        </section>
+      </div>
+
+      <p class="hint footer">Hinweis: Die Fernsteuerung ist nur für dein eigenes LAN/VPN gedacht (kein HTTPS). Wer das Token kennt, kann das Tool steuern – daher geheim halten und nicht ins offene Internet stellen.</p>
+      <p class="hint footer donate-line">💝 Spende schicken (freiwillig, ETH): <code id="donateAddressRemote">0x80337f643969b20a916f34e3fcd9d0271700b666</code> <button class="btn btn-ghost btn-small" id="copyDonateBtnRemote" type="button">Adresse kopieren</button></p>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <script src="i18n.js"></script>
+  <script src="remote.js"></script>
+</body>
+</html>

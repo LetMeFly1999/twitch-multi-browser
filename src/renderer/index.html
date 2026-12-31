@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%239146ff'/%3E%3Cpath d='M26 20l20 12-20 12z' fill='white'/%3E%3C/svg%3E">
+  <title>Twitch Multi Browser</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header" id="appHeader">
+    <div class="tabbar">
+      <div class="brand" title="Twitch Multi Browser">
+        <span class="brand-logo">▶</span>
+      </div>
+      <button class="tab manager-tab active" id="managerTab" type="button">⚙ Manager</button>
+      <div class="tabs" id="tabs"></div>
+      <div class="tabbar-actions">
+        <button class="btn btn-donate btn-small" id="donateBtnTop" type="button" title="💝 Spende schicken (freiwillig, ETH):">💝 Spenden</button>
+        <button class="btn btn-ghost btn-small" id="alwaysOnTopBtn" type="button" title="Fenster immer im Vordergrund halten">🔝</button>
+        <button class="btn btn-ghost btn-small" id="galleryBtn" type="button" title="Live-Vorschau aller geöffneten Streams">🖼 Galerie</button>
+        <button class="btn btn-ghost btn-small" id="reopenTabBtn" type="button" title="Zuletzt geschlossenen Tab wieder öffnen" disabled>↩</button>
+        <button class="btn btn-ghost btn-small" id="openAllBtn" type="button" title="Alle Profile in Tabs öffnen">Alle öffnen</button>
+        <button class="btn btn-accent btn-small" id="addProfileBtnTop" type="button">+ Profil</button>
+      </div>
+    </div>
+    <div class="navbar" id="navbar" hidden>
+      <button class="nav-btn" id="backBtn" type="button" title="Zurück">←</button>
+      <button class="nav-btn" id="forwardBtn" type="button" title="Vorwärts">→</button>
+      <button class="nav-btn" id="reloadBtn" type="button" title="Neu laden">⟳</button>
+      <button class="nav-btn" id="homeBtn" type="button" title="Startseite">⌂</button>
+      <input class="address-input" id="addressInput" type="text" spellcheck="false" placeholder="Adresse oder Twitch-Suche …">
+      <span class="proxy-badge" id="activeProxyBadge" title="Proxy dieses Profils">–</span>
+      <button class="btn btn-ghost btn-small" id="testActiveIpBtn" type="button" title="Zeigt die IP, die dieses Profil über seinen Proxy nutzt">IP testen</button>
+      <button class="nav-btn" id="closeTabBtn" type="button" title="Diesen Tab schließen (Login bleibt gespeichert)">✕</button>
+    </div>
+  </header>
+
+  <main class="manager" id="managerView">
+    <section class="hero">
+      <div class="hero-text">
+        <h1><span>Profile</span> &amp; Proxys</h1>
+        <p>Jedes Profil hat einen eigenen, dauerhaft gespeicherten Twitch-Login in einem eigenen Tab und kann einen eigenen Proxy (HTTP / HTTPS / SOCKS5) nutzen. Profile sind <strong>unbegrenzt</strong> – einfach immer neue anlegen. Streams öffnen standardmäßig in der <strong>kleinsten verfügbaren Auflösung</strong> und laufen im Hintergrund weiter, ohne zu pausieren – nur pausierte, inaktive Tabs schlafen nach kurzer Zeit (💤), damit das Tool kaum RAM frisst.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="stat-num" id="statProfiles">0</span><span class="stat-label">Profile</span></div>
+        <div class="stat"><span class="stat-num" id="statOpen">0</span><span class="stat-label">geöffnete Tabs</span></div>
+        <div class="stat"><span class="stat-num" id="statProxies">0</span><span class="stat-label">Pool-Proxys</span></div>
+      </div>
+    </section>
+
+    <section class="donate-banner">
+      <div class="donate-banner-text">
+        <strong>💝 Spende schicken (freiwillig, ETH):</strong>
+        <span>Hat dir das Tool gefallen? Eine freiwillige Spende hilft bei der Weiterentwicklung – danke!</span>
+      </div>
+      <code id="donateAddress">0x80337f643969b20a916f34e3fcd9d0271700b666</code>
+      <button class="btn btn-accent btn-small" id="copyDonateBtn" type="button">Adresse kopieren</button>
+    </section>
+
+    <section class="toolbar">
+      <input class="search-input" id="searchInput" type="search" placeholder="Profile filtern …">
+      <select id="profileSort" class="sort-select" title="Profil-Sortierung"><option value="custom">Standard</option><option value="name">Name A–Z</option><option value="newest">Neueste zuerst</option><option value="mode">Proxy-Modus</option></select>
+      <div class="toolbar-buttons">
+        <button class="btn btn-ghost" id="openAllBtn2" type="button">Alle öffnen</button>
+        <button class="btn btn-ghost" id="closeAllBtn" type="button">Alle schließen</button>
+        <button class="btn btn-ghost" id="reloadAllTabsBtn" type="button" title="Alle geladenen Tabs neu laden">⟳ Alle neu laden</button>
+        <button class="btn btn-ghost" id="unloadInactiveBtn" type="button" title="Nicht spielende Hintergrund-Tabs entladen (RAM sparen)">💤 Inaktive entladen</button>
+        <button class="btn btn-accent" id="testAllIpsBtn" type="button" title="Ausgangs-IP aller Profile prüfen">🌍 Alle IPs testen</button>
+        <button class="btn btn-ghost" id="exportBtn" type="button" title="Profile, Proxys und Einstellungen in eine JSON-Datei exportieren">Exportieren</button>
+        <button class="btn btn-ghost" id="importBtn" type="button" title="Konfiguration aus einer JSON-Datei importieren (ersetzt aktuelle Daten)">Importieren</button>
+        <button class="btn btn-accent" id="addProfileBtn" type="button">+ Neues Profil</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="profile-grid" id="profileGrid"></div>
+      <div id="allIpResults" class="all-ip-results" hidden></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon">👤➕</div>
+        <h2>Noch keine Profile</h2>
+        <p>Lege dein erstes Profil an, öffne es und logge dich bei Twitch ein. Der Login bleibt gespeichert – danach einfach Tab öffnen und losstreamen. Optional bekommt jedes Profil seinen eigenen Proxy.</p>
+        <button class="btn btn-accent" id="addProfileBtnEmpty" type="button">Erstes Profil erstellen</button>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="panel" id="proxyPanel">
+        <div class="panel-head">
+          <h2>Proxy-Pool</h2>
+          <button class="btn btn-accent btn-small" id="addProxyBtn" type="button">+ Proxy</button>
+        </div>
+        <p class="hint">Proxys hier zentral pflegen und mehreren Profilen zuweisen – oder direkt im Profil einen eigenen Proxy eintragen. Unterstützt werden u.&nbsp;a. <code>socks5://user:pass@host:1080</code> und <code>host:port:user:pass</code>.</p>
+        <div class="auto-test-box">
+          <p class="hint">♻️ <strong>Automatischer Pool:</strong> Die App lädt DE/US/GB-Listen (inkl. zusätzlicher Jetkai-SOCKS5-Quelle), löscht tote Proxys und versorgt alle Profile selbstständig – ganz ohne Knopfdruck. Läufe siehst du hier:</p>
+          <progress id="autoTestProgress" class="auto-progress" hidden></progress>
+          <p class="hint" id="autoTestResult"></p>
+          <p class="hint preline" id="proxyEventLog"></p>
+        </div>
+        <div id="proxyList"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Einstellungen</h2></div>
+        <form id="settingsForm">
+          <label class="field">
+            <span>Sprache</span>
+            <select id="setLanguage">
+              <option value="de">Deutsch</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="tr">Türkçe</option>
+              <option value="fr">Français</option>
+              <option value="ru">Русский</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Start-URL (Standard für neue Tabs)</span>
+            <input id="setStartUrl" type="text" spellcheck="false" placeholder="https://www.twitch.tv">
+          </label>
+          <label class="field">
+            <span>Proxy-Ausnahmen (Bypass, pro Session)</span>
+            <input id="setProxyBypass" type="text" spellcheck="false" placeholder="&lt;local&gt;">
+          </label>
+          <label class="field">
+            <span>Stream-Qualität beim Öffnen</span>
+            <select id="setQualityMode">
+              <option value="lowest">Kleinste verfügbare Auflösung (z. B. 160p/360p) – empfohlen</option>
+              <option value="360">Maximal 360p</option>
+              <option value="480">Maximal 480p</option>
+              <option value="720">Maximal 720p</option>
+              <option value="off">Twitch-Standard (Auto/Source)</option>
+            </select>
+            <small class="hint-inline">Wird automatisch gesetzt, sobald ein Stream lädt – kein 1080p mehr per Default.</small>
+          </label>
+          <label class="field">
+            <span>Leistungsmodus</span>
+            <select id="setPerformanceMode">
+              <option value="server">Server-Modus: maximal sparsam (empfohlen für VPS/Server)</option>
+              <option value="balanced">Ausgewogen: mehr Komfort, aber mehr Last</option>
+            </select>
+            <small class="hint-inline">Server-Modus: max. 3 Renderer-Prozesse, 384 MB JS-Speicher/Tab, keine Hardwarebeschleunigung, kleine Hintergrund-Ansicht, ruhigere Proxy-Tests sowie langsamere Galerie/Remote-Bilder. Prozess-/Speicherwerte gelten nach Neustart; der Rest sofort. Spielende Streams bleiben offen und werden nicht pausiert.</small>
+          </label>
+          <label class="field">
+            <span>RAM-Modus für nicht aktive Tabs</span>
+            <select id="setMemoryMode">
+              <option value="smart">Empfohlen: Streams laufen weiter (nicht pausiert), nur pausierte Tabs schlafen (💤)</option>
+              <option value="keep">Aus: alle Tabs bleiben geladen &amp; spielen weiter</option>
+              <option value="throttle">Sanft: drosseln &amp; stummschalten (kann Streams verlangsamen)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Pausierte inaktive Tabs entladen nach</span>
+            <select id="setUnloadDelay">
+              <option value="0">Sofort beim Wegklicken</option>
+              <option value="15">15 Sekunden (Server-Modus)</option>
+              <option value="30">30 Sekunden</option>
+              <option value="60">1 Minute</option>
+              <option value="120">2 Minuten</option>
+              <option value="300">5 Minuten</option>
+              <option value="600">10 Minuten</option>
+              <option value="-1">Nie entladen</option>
+            </select>
+            <small class="hint-inline">Spielende Streams werden niemals entladen oder pausiert. Entladene (pausierte) Tabs bleiben in der Leiste sichtbar (💤) und laden beim Anklicken automatisch weiter – der Login bleibt gespeichert.</small>
+          </label>
+          <label class="check"><input id="setMuteInactive" type="checkbox"> Nicht aktive Tabs trotzdem stummschalten (Standard: aus – Streams bleiben hörbar)</label>
+          <label class="field">
+            <span>Chromium-Renderer-Prozesse (max., Neustart nötig)</span>
+            <select id="setProcessLimit">
+              <option value="0">Standard (Chromium)</option>
+              <option value="2">Max. 2</option>
+              <option value="3">Max. 3 (Server-Modus)</option>
+              <option value="4">Max. 4</option>
+              <option value="6">Max. 6</option>
+              <option value="10">Max. 10</option>
+            </select>
+            <small class="hint-inline">Weniger Prozesse = weniger RAM bei vielen Tabs. Falls ein Tab instabil wirkt, hier „Standard“ wählen.</small>
+          </label>
+          <label class="field">
+            <span>JS-Speicher pro Tab (max., Neustart nötig)</span>
+            <select id="setJsHeap">
+              <option value="0">Standard</option>
+              <option value="256">256 MB</option>
+              <option value="384">384 MB</option>
+              <option value="512">512 MB</option>
+            </select>
+          </label>
+          <label class="check"><input id="setOpenAll" type="checkbox"> Beim Start alle Profile öffnen (lädt aber nur den ersten Tab sofort)</label>
+          <label class="check"><input id="setMaximized" type="checkbox"> Fenster maximiert starten</label>
+          <label class="check"><input id="setHardware" type="checkbox"> Hardwarebeschleunigung (Änderung gilt nach Neustart)</label>
+          <fieldset class="remote-box">
+            <legend>🪟 Fenster &amp; Tabs</legend>
+            <label class="check"><input id="setCloseToTray" type="checkbox"> Beim Schließen des Fensters in den Tray legen (App + Streams laufen weiter; Beenden über das Tray-Symbol)</label>
+            <label class="check"><input id="setAutoRetryTabs" type="checkbox"> Tabs bei Ladefehlern oder Absturz automatisch bis zu 3× neu laden</label>
+          </fieldset>
+          <fieldset class="remote-box">
+            <legend>🤖 Auto-Proxy</legend>
+            <label class="check"><input id="setAutoWatchdog" type="checkbox"> Watchdog: tote Proxys offener Auto-Profile automatisch ersetzen</label>
+            <label class="field">
+              <span>Prüfintervall</span>
+              <select id="setAutoCheckMinutes">
+                <option value="0">Aus (nur bei Ladefehlern ersetzen)</option>
+                <option value="2">Alle 2 Minuten</option>
+                <option value="5">Alle 5 Minuten</option>
+                <option value="10">Alle 10 Minuten</option>
+                <option value="30">Alle 30 Minuten</option>
+              </select>
+            </label>
+            <label class="check"><input id="setAutoFetchGlobal" type="checkbox"> Bei fehlendem Proxy automatisch DE/US/GB-Listen laden (inkl. globaler Liste, dauert länger)</label>
+            <label class="check"><input id="setAutoDownloadProxies" type="checkbox"> Proxy-Pool automatisch laufen lassen: neue DE/US/GB-Listen laden, tote Proxys löschen und Profile versorgen (Standard an – kein Klick nötig)</label>
+            <label class="check"><input id="setAutoSupplyProfiles" type="checkbox"> Alle Profile automatisch mit Pool-Proxys versorgen (auch ältere Direkt-Profile; bewusst im Profil gewähltes „Direkt“ bleibt)</label>
+            <label class="field">
+              <span>Proxy-Pool automatisch aktualisieren alle</span>
+              <select id="setAutoPoolRefreshHours">
+                <option value="1">1 Stunde (sehr aktuell, mehr Last)</option>
+                <option value="3">3 Stunden</option>
+                <option value="6">6 Stunden (empfohlen)</option>
+                <option value="12">12 Stunden</option>
+                <option value="24">24 Stunden (besonders sparsam)</option>
+              </select>
+              <small class="hint-inline">Zusätzlich läuft die Pflege sofort los, wenn der Pool leer/klein ist, ein Auto-Profil ohne Proxy ist oder viele Pool-Proxys tot sind. Es gibt keine manuellen Pool-Knöpfe mehr.</small>
+            </label>
+          </fieldset>
+          <fieldset class="remote-box">
+            <legend>🌐 Fernsteuerung (Web-Panel)</legend>
+            <label class="check"><input id="setRemoteEnabled" type="checkbox"> Web-Steuerung aktivieren (Tool läuft auf dem Server, Zugriff per Browser von Laptop/PC)</label>
+            <div class="remote-row">
+              <label class="field"><span>Port</span><input id="setRemotePort" type="number" min="1024" max="65535" step="1"></label>
+              <label class="field"><span>Erreichbarkeit</span>
+                <select id="setRemoteBind">
+                  <option value="0.0.0.0">Alle Geräte dürfen zugreifen (LAN / Internet) – empfohlen</option>
+                  <option value="127.0.0.1">Nur auf diesem Gerät selbst (127.0.0.1)</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span>Zugriffstoken (geheim halten!)</span>
+              <span class="token-row"><input id="setRemoteToken" type="text" readonly spellcheck="false" placeholder="— noch kein Token —"><button class="btn btn-ghost btn-small" id="genRemoteTokenBtn" type="button">Neu erzeugen</button></span>
+            </label>
+            <p class="hint" id="remoteAccessHint">Nach dem Speichern erreichbar unter http://&lt;Server-IP&gt;:&lt;Port&gt; – Token im Browser eingeben. Nur im LAN/VPN nutzen (kein HTTPS), besser per VPN/Tunnel auf den Server zugreifen.</p>
+            <div class="token-row" style="margin-top:8px">
+              <button class="btn btn-ghost btn-small" id="remoteTestBtn" type="button">🔎 Status prüfen (lokal testen)</button>
+            </div>
+            <p class="hint preline" id="remoteTestResult"></p>
+            <p class="hint preline" id="remoteAccessLog"></p>
+          </fieldset>
+          <div class="form-actions">
+            <button class="btn btn-accent" type="submit">Einstellungen speichern</button>
+          </div>
+          <p class="hint" id="settingsHint"></p>
+        </form>
+      </section>
+    </div>
+
+    <footer class="footer-note">
+      Nur für deine eigenen Konten und legitime Zwecke verwenden; es gelten die Nutzungsbedingungen von Twitch. Kein Tool kann garantieren, dass Konten nicht erkannt werden – stabile, zum Profil passende Proxys (am besten Residential/Sticky) und getrennte Logins sind der eigentliche Hebel.
+    </footer>
+  </main>
+
+  <!-- Profil-Dialog -->
+  <div class="modal-backdrop" id="profileModal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="profileModalTitle">Neues Profil</h2>
+        <button class="nav-btn" data-close-modal="profileModal" type="button">✕</button>
+      </div>
+      <form id="profileForm">
+        <input type="hidden" id="pfId">
+        <label class="field">
+          <span>Name (frei wählbar, keine Begrenzung)</span>
+          <input id="pfName" type="text" required placeholder="z. B. Hauptkanal, Zweitaccount, Kunde A …">
+        </label>
+        <label class="field row-field">
+          <span>Farbe</span>
+          <span class="color-row" id="pfColors"></span>
+        </label>
+        <label class="field">
+          <span>Proxy</span>
+          <select id="pfProxyMode">
+            <option value="auto">Automatisch: DE/US/GB-Proxy aus Pool (empfohlen, bei Ausfall automatisch neu)</option>
+            <option value="pool">Proxy aus dem Pool</option>
+            <option value="custom">Eigener Proxy für dieses Profil</option>
+            <option value="direct">Direkt (eigene IP, kein Proxy)</option>
+          </select>
+        </label>
+        <label class="field" id="pfProxyPoolWrap" hidden>
+          <span>Proxy aus Pool wählen</span>
+          <select id="pfProxyPool"></select>
+        </label>
+        <label class="field" id="pfProxyRawWrap" hidden>
+          <span>Proxy-Adresse</span>
+          <input id="pfProxyRaw" type="text" spellcheck="false" placeholder="socks5://user:pass@host:1080">
+          <small class="hint-inline">Formate: <code>socks5://user:pass@host:port</code> · <code>http://host:port</code> · <code>host:port:user:pass</code> · <code>host:port</code></small>
+        </label>
+        <label class="field">
+          <span>User-Agent (optional, leer = Standard)</span>
+          <input id="pfUserAgent" type="text" spellcheck="false" placeholder="Standard belassen …">
+        </label>
+        <label class="field">
+          <span>Startseite dieses Profils (optional)</span>
+          <input id="pfHomepage" type="text" spellcheck="false" placeholder="Standard aus den Einstellungen">
+        </label>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close-modal="profileModal">Abbrechen</button>
+          <button class="btn btn-accent" type="submit">Profil speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Proxy-Dialog -->
+  <div class="modal-backdrop" id="proxyModal" hidden>
+    <div class="modal modal-small">
+      <div class="modal-head">
+        <h2 id="proxyModalTitle">Neuer Proxy</h2>
+        <button class="nav-btn" data-close-modal="proxyModal" type="button">✕</button>
+      </div>
+      <form id="proxyForm">
+        <input type="hidden" id="pxId">
+        <label class="field">
+          <span>Bezeichnung</span>
+          <input id="pxName" type="text" placeholder="z. B. Wohnproxy DE-1">
+        </label>
+        <label class="field">
+          <span>Proxy-Adresse</span>
+          <input id="pxRaw" type="text" spellcheck="false" required placeholder="socks5://user:pass@host:1080">
+          <small class="hint-inline">Formate: <code>socks5://user:pass@host:port</code> · <code>http://user:pass@host:port</code> · <code>host:port:user:pass</code></small>
+        </label>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close-modal="proxyModal">Abbrechen</button>
+          <button class="btn btn-accent" type="submit">Proxy speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bestätigungs-Dialog -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal modal-small">
+      <div class="modal-head"><h2 id="confirmTitle">Bestätigen</h2></div>
+      <p class="confirm-text" id="confirmText"></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" id="confirmCancel" type="button">Abbrechen</button>
+        <button class="btn btn-danger" id="confirmOk" type="button">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live-Galerie -->
+  <div class="gallery-overlay" id="galleryOverlay" hidden>
+    <div class="gallery-head">
+      <strong>🖼 Live-Galerie</strong>
+      <span class="hint" id="galleryStatus"></span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-small" id="galleryRefreshBtn" type="button">⟳ Aktualisieren</button>
+      <button class="btn btn-ghost btn-small" id="galleryCloseBtn" type="button">✕ Schließen</button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <script src="../shared/i18n.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
