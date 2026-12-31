@@ -1,5 +1,7 @@
 # Twitch Multi Browser
 
+![Twitch Multi Browser](Interface.png)
+
 A Windows desktop app for managing **unlimited separate Twitch profiles** â€” each profile keeps its own persistent login in its own tab and can use its own proxy (HTTP / HTTPS / SOCKS5). Streams open in the smallest available resolution by default, playing streams are never paused, and an automatic DE/GB/US proxy pool keeps profiles supplied without manual clicking.
 
 > Die OberflÃ¤che ist mehrsprachig (Deutsch, English, EspaÃ±ol, TÃ¼rkÃ§e, FranÃ§ais, Ð ÑƒÑÑÐºÐ¸Ð¹) und kann in den Einstellungen umgeschaltet werden.
@@ -47,8 +49,6 @@ Thank you! ðŸ’
 ## Disclaimer
 
 Unofficial fan tool; not affiliated with or endorsed by Twitch. Use it only for your own accounts and legitimate purposes â€” Twitchâ€™s Terms of Service apply. No tool can guarantee that accounts wonâ€™t be detected; stable, profile-matching proxies (residential/sticky is best) and separate logins are the real lever.
-
-![Twitch Multi Browser](Interface.png)
 
 ## License
 
