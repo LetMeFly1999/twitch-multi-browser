@@ -48,6 +48,8 @@ Thank you! ðŸ’
 
 Unofficial fan tool; not affiliated with or endorsed by Twitch. Use it only for your own accounts and legitimate purposes â€” Twitchâ€™s Terms of Service apply. No tool can guarantee that accounts wonâ€™t be detected; stable, profile-matching proxies (residential/sticky is best) and separate logins are the real lever.
 
+![Twitch Multi Browser](Interface.png)
+
 ## License
 
 MIT â€” see [LICENSE](LICENSE).
