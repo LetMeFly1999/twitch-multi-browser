@@ -2,7 +2,6 @@
 
 ![Twitch Multi Browser](Interface.png)
 
-![Twitch Multi Browser](Interface.png)
 
 A Windows desktop app for managing **unlimited separate Twitch profiles** - each profile keeps its own persistent login in its own tab and can use its own proxy (HTTP / HTTPS / SOCKS5). Streams open in the smallest available resolution by default, playing streams are never paused, and an automatic DE/GB/US proxy pool keeps profiles supplied without manual clicking.
 
